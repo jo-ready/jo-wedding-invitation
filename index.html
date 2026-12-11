@@ -73,7 +73,7 @@
       background: rgba(0, 0, 0, 0.25);
       backdrop-filter: blur(4px);
       color: #fff;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       cursor: pointer;
@@ -965,8 +965,7 @@
 
   function init() {
     document.title = `${CONFIG.groom.korName} ♥ ${CONFIG.bride.korName} 결혼합니다`;
-    document.getElementById("og-image").content = resolveDriveUrl(CONFIG.photos.cover);
-
+    
     // 커버
     document.getElementById("coverImg").src = resolveDriveUrl(CONFIG.photos.cover);
     document.getElementById("brideKorTop").textContent = CONFIG.bride.korName;
