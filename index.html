@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리 결혼합니다 - 모바일 청첩장</title>
+  
+  <!-- 오픈그래프 (카톡 공유 시 미리보기) -->
+  <meta property="og:title" content="우리 결혼합니다" />
+  <meta property="og:description" content="소중한 분들을 초대합니다." />
+  <meta property="og:image" content="" id="og-image" />
+
+  <!-- 구글 폰트: 손글씨(나눔펜), 영문 필기체(Great Vibes), 명조(Noto Serif KR), 고딕(Pretendard) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <script type="text/javascript" src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpClientId=1as4euxe2k"></script>
+  
+  <style>
+    :root {
+      --bg-black: #0a0a0a;
+      --bg-pink: #f8cfd4;
+      --accent-pink: #e58a9b;
+      --text-white: #ffffff;
+      --text-dark: #1a1a1a;
+      --font-hand: 'Nanum Pen Script', cursive;
+      --font-script: 'Great Vibes', cursive;
+      --font-serif: 'Noto Serif KR', serif;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #1c1c1c;
+      font-family: var(--font-sans);
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      line-height: 1.6;
+    }
+
+    /* 모바일 앱 컨테이너 (PC에서도 모바일 비율 유지) */
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background-color: #ffffff;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(0,0,0,0.5);
+    }
+
+    /* 사운드 컨트롤 버튼 */
+    .bgm-btn {
+      position: fixed;
+      top: 18px;
+      right: max(18px, calc(50vw - 202px));
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 999;
+      transition: all 0.2s ease;
+    }
+    .bgm-btn.playing {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+    }
+
+    /* 1. 메인 커버 */
+    .cover-section {
+      position: relative;
+      width: 100%;
+      height: 92vh;
+      min-height: 640px;
+      background-color: #111;
+      overflow: hidden;
+    }
+    .cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.92);
+    }
+    .cover-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.2) 0%,
+        rgba(0,0,0,0.05) 45%,
+        rgba(0,0,0,0.65) 82%,
+        var(--bg-black) 100%
+      );
+    }
+    .cover-names {
+      position: absolute;
+      top: 18%;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 36px;
+      color: #1a1a1a;
+      text-align: center;
+      text-shadow: none;
+    }
+    .cover-names .role {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.75;
+      margin-bottom: 2px;
+    }
+    .cover-names .name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .cover-bottom {
+      position: absolute;
+      bottom: 44px;
+      width: 100%;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .cover-sub {
+      color: var(--accent-pink);
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .cover-title {
+      font-family: var(--font-script);
+      font-size: 62px;
+      color: var(--accent-pink);
+      line-height: 1.05;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      margin-bottom: 12px;
+    }
+    .cover-date {
+      color: #fff;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+    .cover-hall {
+      color: #f3c1c8;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+    }
+
+    /* 2. Save The Date & 초대 문구 */
+    .black-section {
+      background-color: var(--bg-black);
+      color: var(--text-white);
+      padding: 50px 24px 60px;
+      text-align: center;
+    }
+    .oval-badge {
+      display: inline-block;
+      padding: 8px 34px;
+      border: 1.5px solid var(--accent-pink);
+      border-radius: 50%;
+      color: var(--accent-pink);
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+      margin-bottom: 28px;
+    }
+    .save-info {
+      font-size: 15px;
+      line-height: 1.8;
+      margin-bottom: 60px;
+      color: #f2f2f2;
+    }
+    .handwriting-poem-img {
+      width:99%;
+      height: auto;
+      display: block;
+      margin: 55px auto 44px;
+    }
+    /* 좌우 여백 없이 화면 꽉 차는 편지 사진 2장 (그라데이션 제거) */
+    .full-letter-photos {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    .letter-photo-wrap {
+      width: 100%;
+    }
+    .letter-photo-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0;
+    }
+    /* 예식 일자 & 혼주 소개 섹션 (달력과 letter1,2 사이) */
+    .honju-section {
+      background-color: var(--bg-pink);
+      padding: 72px 24px 28px;
+      text-align: center;
+    }
+    .honju-date-big {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+      line-height: 1.55;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+    .honju-venue-sub {
+      font-size: 16px;
+      color: #666666;
+      margin-bottom: 32px;
+    }
+    .honju-divider {
+      width: 28px;
+      height: 1px;
+      background-color: #d4a5ad;
+      margin: 0 auto 30px;
+    }
+    .cal-divider-top {
+      width: 380px;
+      height: 1px;
+      background-color: #d4a5ad;
+      margin: 0 auto 28px;
+    }
+    .cal-divider-bottom {
+      width: 380px;
+      height: 1px;
+      background-color: #d4a5ad;
+      margin: 32px auto 0;
+    }
+    .honju-names {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      color: #222222;
+      line-height: 2.1;
+    }
+    .honju-names strong {
+      font-weight: 600;
+      color: #111111;
+    }
+    .honju-names .relation {
+      font-size: 15px;
+      color: #777777;
+      margin: 0 6px;
+    }
+    /* 5. 3열 그리드 갤러리 */
+    .gallery-wrapper {
+      background-color: var(--bg-black);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      background-color: var(--bg-black);
+    }
+    .gallery-item {
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      cursor: pointer;
+      margin: 0;
+      padding: 0;
+    }
+    .gallery-item.extra-photo {
+      display: none;
+    }
+    .gallery-grid.expanded .gallery-item.extra-photo {
+      display: block;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      transition: transform 0.3s ease;
+      display: block;
+    }
+    .gallery-item:hover img {
+      transform: scale(1.04);
+    }
+    .gallery-toggle-wrap {
+      padding: 24px 24px 48px;
+      margin: 0 24px;
+      text-align: center;
+      background-color: var(--bg-black);
+      border-bottom: 1px solid #282828;
+    }
+    .btn-gallery-toggle {
+      background-color: transparent;
+      color: var(--accent-pink);
+      border: 1px solid var(--accent-pink);
+      border-radius: 24px;
+      padding: 9px 26px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-gallery-toggle:hover {
+      background-color: rgba(229,138,155,0.14);
+    }
+
+    /* 라이트박스 (사진 크게 보기 + 슬라이드/좌우 버튼) */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      user-select: none;
+      touch-action: pan-y; /* 좌우 스와이프 인식용 */
+    }
+    .lightbox.active {
+      display: flex;
+    }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      transition: opacity 0.15s ease;
+    }
+    .lightbox-counter {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 22px;
+      color: #fff;
+      font-size: 34px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.2s ease;
+    }
+    .lightbox-nav:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .lightbox-prev {
+      left: 14px;
+    }
+    .lightbox-next {
+      right: 14px;
+    }
+    /* 6. 핑크 캘린더 섹션 */
+    .calendar-section {
+      background-color: var(--bg-pink);
+      padding: 28px 28px 68px;
+      text-align: center;
+    }
+    .cal-header-date {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+    .cal-header-time {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 32px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      row-gap: 18px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+    }
+    .cal-day-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+    .cal-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+    }
+    .cal-cell.active span {
+      background-color: #1a1a1a;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    .cal-month-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #1a1a1a;
+      margin-bottom: 24px;
+    }
+    .letter-gallery-spacer{
+      width: 100%;
+      padding: 52px 24px 32px;
+      background-color: var(--bg-black);
+      text-align: center;
+    }
+    .letter-gallery-spacer .oval-badge{
+      margin-bottom: 0;
+    }
+    /* 7. 오시는 길 */
+    .location-section {
+      background-color: var(--bg-black);
+      color: var(--text-white);
+      padding: 52px 24px;
+    }
+    .location-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .pink-pill-badge,
+    .black-pill-badge {
+      display: inline-block;
+      background-color: transparent;
+      border: 1.5px solid var(--accent-pink);
+      border-radius: 50%;
+      padding: 8px 34px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-pink);
+    }
+    .map-box {
+      width: 100%;
+      height: 220px;
+      background-color: #181818;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      position: relative;
+      border: 1px solid #2c2c2c;
+    }
+    .map-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .map-nav-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .map-nav-btns a {
+      text-decoration: none;
+      background: #161616;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px 4px;
+      border-radius: 6px;
+      border: 1px solid #333333;
+    }
+    .venue-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #282828;
+      margin-bottom: 20px;
+    }
+    .venue-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .venue-addr {
+      font-size: 14px;
+      color: #d6d6d6;
+    }
+    .btn-pink-copy {
+      background-color: var(--accent-pink);
+      color: #141414;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .transport-item {
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .transport-title {
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 8. 마음 전하실 곳 (계좌번호) */
+    /* 계좌번호 아코디언(접기/펼치기) */
+    .account-accordion {
+      margin-bottom: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--accent-pink);
+      background: var(--bg-pink);
+    }
+    .account-toggle {
+      width: 100%;
+      padding: 15px 18px;
+      background: var(--bg-pink);
+      border: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+      cursor: pointer;
+    }
+    .account-toggle .arrow {
+      font-size: 12px;
+      color: #1a1a1a;
+      transition: transform 0.25s ease;
+    }
+    .account-accordion.open .account-toggle .arrow {
+      transform: rotate(180deg);
+    }
+    .account-panel {
+      display: none;
+      padding: 18px 16px;
+      background: #fce0e4;
+      border-top: 1px solid rgba(26,26,26,0.14);
+      color: #1a1a1a;
+    }
+    .account-accordion.open .account-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .account-section {
+      background-color: var(--bg-black);
+      color: var(--text-white);
+      padding: 52px 24px;
+    }
+    .account-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .account-group {
+      margin-bottom: 36px;
+    }
+    .account-group-title {
+      font-size: 15px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #333;
+      margin-bottom: 16px;
+    }
+    .account-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0;
+    }
+    .account-info {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #1a1a1a;
+    }
+    .account-num {
+      text-decoration: underline;
+      color: #1a1a1a;
+      font-weight: 500;
+    }
+    .btn-black-copy {
+      background-color: #1c1c1c;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 9. 하단 공유 섹션 */
+    .share-section {
+      background-color: var(--bg-black);
+      padding: 44px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-kakao {
+      width: 220px;
+      background-color: #fee500;
+      color: #191919;
+      border: none;
+      padding: 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-url-copy {
+      width: 220px;
+      background-color: #1c1c1c;
+      color: #ffffff;
+      border: none;
+      padding: 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 복사 완료 토스트 메시지 */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20, 20, 20, 0.9);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 24px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 3000;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+  <!-- BGM 버튼 -->
+  <button class="bgm-btn" id="bgmBtn" aria-label="배경음악 재생/정지">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path id="soundWave" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+  </button>
+  <audio id="bgmAudio" loop></audio>
+
+  <!-- 1. 메인 커버 -->
+  <section class="cover-section">
+    <img class="cover-img" id="coverImg" src="" alt="메인 웨딩 사진" />
+    <div class="cover-gradient"></div>
+    <div class="cover-names">
+      <div>
+        <div class="role">신랑</div>
+        <div class="name" id="groomKorTop"></div>
+      </div>
+      <div>
+        <div class="role">신부</div>
+        <div class="name" id="brideKorTop"></div>
+      </div>
+    </div>
+    <div class="cover-bottom">
+      <div class="cover-sub">YOU'RE INVITED TO</div>
+      <div class="cover-title">Our Wedding</div>
+      <div class="cover-date" id="coverDate"></div>
+      <div class="cover-hall" id="coverHall"></div>
+    </div>
+  </section>
+
+  <!-- 2. Save The Date & 초대글 -->
+  <section class="black-section">
+    <div class="oval-badge">SAVE THE DATE</div>
+    <div class="save-info" id="saveTheDateInfo"></div>
+
+    <!-- 화이트 편지 봉투 카드 -->
+    <div style="width: 80%; margin: 0 auto 44px;">
+      <img id="envelopeImg" src="" alt="웨딩 초대 봉투" style="width: 100%; display: block; border-radius: 4px;" />
+    </div>
+
+    <img class="handwriting-poem-img" id="invitationPoemImg" src="" alt="초대 문구 손글씨" />
+  </section>
+
+  <!-- 4. 결혼식 일자(크게) & 양가 혼주 안내 -->
+  <section class="honju-section">
+    <div class="honju-date-big" id="honjuDateText"></div>
+    <div class="honju-venue-sub" id="honjuVenueText"></div>
+    <div class="honju-divider"></div>
+    <div class="honju-names" id="honjuNamesText"></div>
+  </section>
+
+  <!-- 3. 달력 섹션 (letter1, 2 이전으로 이동) -->
+  <section class="calendar-section">
+    <div class="cal-divider-top"></div>
+    <div class="cal-month-title" id="calMonthTitle"></div>
+    <div class="cal-grid" id="calendarGrid"></div>
+    <div class="cal-divider-bottom"></div>
+  </section>
+
+  <!-- 5. 꽉 차는 손글씨 편지 사진 2장 -->
+  <section class="full-letter-photos">
+    <div class="letter-photo-wrap">
+      <img id="letterPhoto1" src="" alt="편지 사진 1" />
+    </div>
+    <div class="letter-photo-wrap">
+      <img id="letterPhoto2" src="" alt="편지 사진 2" />
+    </div>
+  </section>
+
+  <div class="letter-gallery-spacer">
+    <div class="oval-badge">OUR MOMENTS♥</div>
+  </div>
+
+  <!-- 6. 갤러리 그리드 -->
+  <div class="gallery-wrapper">
+    <section class="gallery-grid" id="galleryGrid"></section>
+      <div class="gallery-toggle-wrap">
+        <button type="button" class="btn-gallery-toggle" id="galleryToggleBtn" onclick="toggleGallery()" style="display: none;">
+          사진 더보기
+        </button>
+      </div>
+  </div>
+  <!-- 7. 오시는 길 -->
+  <section class="location-section">
+    <div class="location-header">
+      <div class="pink-pill-badge">오시는 길</div>
+    </div>
+    <div class="map-box" id="naverMap" style="height: 250px;"></div>
+
+    <div class="map-nav-btns">
+      <a id="naverMapLink" href="#" target="_blank">네이버지도</a>
+      <a id="kakaoMapLink" href="#" target="_blank">카카오맵</a>
+      <a id="tmapLink" href="#" target="_blank">티맵 길안내</a>
+    </div>
+    <div class="venue-row">
+      <div>
+        <div class="venue-name" id="venueName"></div>
+        <div class="venue-addr" id="venueAddress"></div>
+      </div>
+      <button class="btn-pink-copy" onclick="copyText(CONFIG.venue.address, '주소가 복사되었습니다.')">복사하기</button>
+    </div>
+    <div id="transportList"></div>
+  </section>
+
+  <!-- 8. 마음 전하실 곳 -->
+  <section class="account-section">
+    <div class="account-header">
+      <div class="black-pill-badge">마음 전하실 곳</div>
+    </div>
+    <!-- 신랑측 계좌 아코디언 -->
+    <div class="account-accordion">
+      <button type="button" class="account-toggle" onclick="toggleAccount(this)">
+        <span>🤵🏻 신랑측 계좌번호 보기</span>
+        <span class="arrow">▼</span>
+      </button>
+      <div class="account-panel" id="groomAccounts"></div>
+    </div>
+
+    <!-- 신부측 계좌 아코디언 -->
+    <div class="account-accordion">
+      <button type="button" class="account-toggle" onclick="toggleAccount(this)">
+        <span>👰🏻 신부측 계좌번호 보기</span>
+        <span class="arrow">▼</span>
+      </button>
+      <div class="account-panel" id="brideAccounts"></div>
+    </div>
+  </section>
+
+  <!-- 9. 공유 버튼 -->
+  <section class="share-section">
+    <button class="btn-kakao" onclick="shareKakao()">카카오톡 공유하기</button>
+    <button class="btn-url-copy" onclick="copyText(window.location.href, '청첩장 주소가 복사되었습니다.')">청첩장 주소 복사하기</button>
+  </section>
+</div>
+
+<!-- 라이트박스 -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+  <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+  <button type="button" class="lightbox-nav lightbox-prev" onclick="event.stopPropagation(); changeLightboxPhoto(-1)" aria-label="이전 사진">&#10094;</button>
+  <img id="lightboxImg" src="" alt="확대 사진" onclick="event.stopPropagation()" />
+  <button type="button" class="lightbox-nav lightbox-next" onclick="event.stopPropagation(); changeLightboxPhoto(1)" aria-label="다음 사진">&#10095;</button>
+</div>
+  
+<!-- 토스트 알림 -->
+<div class="toast" id="toast"></div>
+
+<script>
+  /**
+   * =========================================================================
+   *  [사용자 설정 영역] 아래 내용만 수정하시면 청첩장에 바로 반영됩니다.
+   *  구글 드라이브 사진은 '링크가 있는 모든 사용자'로 공유 설정 후
+   *  복사한 링크를 그대로 붙여넣으세요.
+   * =========================================================================
+   */
+  const CONFIG = {
+    // 0. 배경음악 (구글 드라이브 mp3 공유 링크 또는 비워두기)
+    bgmUrl: "",
+
+    // 1. 신랑 · 신부 기본 정보
+    groom: {
+      korName: "남기천",
+      engName: "Nam Kicheon",
+    },
+    bride: {
+      korName: "이지호",
+      engName: "Lee Jeeho",
+    },
+
+    // 2. 예식 일시 및 장소 (달력 자동 생성을 위해 year, month, day 입력)
+    weddingDate: {
+      year: 2027,
+      month: 02,
+      day: 21,
+      timeText: "일요일 오후 12시 10분",
+      engDateLine: "2027.02.21. SUN 12:10 PM",
+      korDateFull: "2027년 2월 21일 일요일 오후 12시 10분",
+    },
+    venue: {
+      name: "더컨벤션 송파문정 12층 그랜드볼룸홀",
+      engName: "THE CONVENTION SONGPA",
+      address: "서울시 송파구 송파대로 155",
+      lat: 37.484005272438594,
+      lng: 127.12278911775194,
+      mapSearchQuery: "서울시 송파구 송파대로 155",
+    },
+
+    // 3. 메인 & 서브 사진 (구글 드라이브 공유 링크를 그대로 붙여넣으세요)
+    photos: {
+      cover: "https://drive.google.com/file/d/1_NcAcTgbjXYpUd0iRZi8bvbE9R51xRf0/view?usp=drivesdk",
+      envelope: "https://drive.google.com/file/d/1b0DQVzlHkXuN73oNB-bTkd_a_wqBiB84/view?usp=drivesdk",
+      poemPng: "https://drive.google.com/file/d/139KYICRdyeR4PAiBcMtOL-5QfoMeb5Xu/view?usp=drivesdk",
+      letter1: "https://drive.google.com/file/d/1qTeIyqvD_PdYuSNFHcPBbcvfzXWLiDyz/view?usp=drivesdk",
+      letter2: "https://drive.google.com/file/d/1Bqyhpcs8IInggGd4_EUqzET3Nopw7B0r/view?usp=drivesdk",
+      // 갤러리 사진 목록 (원하는 만큼 추가/삭제 가능)
+      gallery: [
+        "https://drive.google.com/file/d/1JczOqgBK56wsD2pKaLRDS5fgxCosgBT_/view?usp=drivesdk",
+        "https://drive.google.com/file/d/1_ssRbL1H1-doaKAe39MFdz9AT82i8R4B/view?usp=drivesdk",
+        "https://drive.google.com/file/d/1rf8XXJvCV7Sp7KlHnUoHR5R3ExKNdkQD/view?usp=drivesdk",
+        {url:"https://drive.google.com/file/d/1DQq92QIbUNkiyR0KHgIHnFbQUsMBRiTL/view?usp=drivesdk", pos:"23%"}, "https://drive.google.com/file/d/19dl7xlp0dUuqm8xVRzsdKRp5VVjLTYOC/view?usp=drivesdk", "https://drive.google.com/file/d/1HTm0Go0Iko4lmDFjJErFP1wJ9MkVqiZO/view?usp=drivesdk", {url:"https://drive.google.com/file/d/1RLS-Sdg6CHSUayPo3sArfN2TCpoX_XC9/view?usp=drivesdk", pos:"23%"}, "https://drive.google.com/file/d/1z5GATJ5dHivDiD8Wb6DX8IxHmq9nml97/view?usp=drivesdk", "https://drive.google.com/file/d/1AJYL6beVt-ME7oAuFxt5Y9TPFPUn_pJA/view?usp=drivesdk", "https://drive.google.com/file/d/1oMJROxvBt700Bp479H7bjupFD7KG9ab1/view?usp=drivesdk", "https://drive.google.com/file/d/1H1R71G4WXfS4M4uPs8BZzXYN79CqV-C7/view?usp=drivesdk",  "https://drive.google.com/file/d/1WHwvQPGLipDZDy7yMGWz7t50hZ1K2P_6/view?usp=drivesdk", "https://drive.google.com/file/d/1vsige80LG5d66L1HokmxRJCK7KX_Kt2J/view?usp=drivesdk", "https://drive.google.com/file/d/14goezqNcT89beM0h_RAv_FlfMjy408dq/view?usp=drivesdk", "https://drive.google.com/file/d/1XScOFfuF1aT_uuMlClCPWNL7e74Hrb5i/view?usp=drivesdk", "https://drive.google.com/file/d/1hMrWlsyqVjZXUTz2y4ILcSfqKoJJjT39/view?usp=drivesdk", "https://drive.google.com/file/d/1KHIjDNA15jYoTk9evtQfHkpjzk7_ZIBI/view?usp=drivesdk", "https://drive.google.com/file/d/1_NcAcTgbjXYpUd0iRZi8bvbE9R51xRf0/view?usp=drivesdk", "https://drive.google.com/file/d/1of68_LTedD_Y3MbfB7atadZ0nq4Q1XKk/view?usp=drivesdk", "https://drive.google.com/file/d/17_IpwmhlCq_BcOOyZANltI1MtyU7Uv4x/view?usp=drivesdk", "https://drive.google.com/file/d/12d5eiurhf8OZgOKEaCk-ahxAHfoEWkwK/view?usp=drivesdk", {url:"https://drive.google.com/file/d/1WbtZnvo5uE438atXZdy5r-b4DY4hFFIi/view?usp=drivesdk", pos:"center 100%"},  {url:"https://drive.google.com/file/d/1Yb5bOPxNuE7cO_D8Fh-zyAWsGknh_EPz/view?usp=drivesdk", pos:"center 100%"}, {url:"https://drive.google.com/file/d/1V36gZxSu4Lo5a1_hj6E9Qtg2rAmmvXMk/view?usp=drivesdk", pos:"center 100%"}
+      ]
+    },
+    
+    // 혼주 성함 설정
+    honju: {
+      groomFather: "남관우",
+      groomMother: "박진희",
+      groomRelation: "의 막내아들",
+      brideFather: "이규일",
+      brideMother: "송지선",
+      brideRelation: "의 막내딸",
+    },
+    // 6. 교통편 안내
+    transport: [
+      {
+        icon: "🚇",
+        title: "지하철, 기차",
+        desc: "• 수서역 KTX 이용 시\n수서역에서 3호선 가락시장역 혹은 분당선 복정역에서 8호선으로 환승 후 문정역 하차\n\n• 지하철 이용 시\n8호선 문정역 하차 후 3번출구에서 스타벅스 방향 도보 5분"
+      },
+      {
+        icon: "🚌",
+        title: "버스",
+        desc: "문정법조타운, 건영아파트 정류소에서 하차 후 도보이동\n• 일반버스: 30, 31, 100, 331\n• 간선버스: 302,303,320,333,350,360,343,345,422\n• 지선버스: 3322,3420\n• 직행버스: 1009,1112,1117,1650,500-1,500-1A,3302,4305,\nG2100,G6009"
+      },
+      {
+        icon: "🚗",
+        title: "자가용",
+        desc: "송파구 송파대로 155, 더컨벤션 송파문정\n주차 2시간 무료"
+      }
+    ],
+
+    // 7. 계좌번호 안내
+    accounts: {
+      groom: [
+        { role: "혼주", bank: "농협은행", number: "356-0112-6379-53", holder: "남관우" },
+        { role: "혼주", bank: "농협은행", number: "352-0245-9347-53", holder: "박진희" },
+        { role: "신랑", bank: "신한은행", number: "110-541-069023", holder: "남기천" }
+      ],
+      bride: [
+        { role: "혼주", bank: "국민은행", number: "361401-04-110427", holder: "이규일" },
+        { role: "혼주", bank: "국민은행", number: "429502-93-112412", holder: "송지선" },
+        { role: "신부", bank: "신한은행", number: "110-091-330485", holder: "이지호" }
+      ]
+    }
+  };
+
+  /**
+   * =========================================================================
+   *  아래부터는 렌더링 엔진입니다 (수정 불필요)
+   * =========================================================================
+   */
+  function resolveDriveUrl(url) {
+    if (!url) return "";
+    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    if (url.includes("drive.google.com") && match && match[1]) {
+      return `https://lh3.googleusercontent.com/d/${match[1]}`;
+    }
+    return url;
+  }
+
+  function init() {
+    document.title = `${CONFIG.groom.korName} ♥ ${CONFIG.bride.korName} 결혼합니다`;
+    document.getElementById("og-image").content = resolveDriveUrl(CONFIG.photos.cover);
+
+    // 커버
+    document.getElementById("coverImg").src = resolveDriveUrl(CONFIG.photos.cover);
+    document.getElementById("brideKorTop").textContent = CONFIG.bride.korName;
+    document.getElementById("groomKorTop").textContent = CONFIG.groom.korName;
+    document.getElementById("coverDate").textContent = CONFIG.weddingDate.engDateLine;
+    document.getElementById("coverHall").textContent = CONFIG.venue.engName;
+
+    // Save The Date & 티켓
+    document.getElementById("saveTheDateInfo").innerHTML =
+      `${CONFIG.weddingDate.korDateFull}<br>${CONFIG.venue.name}<br>${CONFIG.venue.address}`;
+
+document.getElementById("envelopeImg").src = resolveDriveUrl(CONFIG.photos.envelope);
+    document.getElementById("invitationPoemImg").src = resolveDriveUrl(CONFIG.photos.poemPng);
+
+    // 결혼식 일자 & 혼주 안내 렌더링
+document.getElementById("honjuDateText").innerHTML =
+      `${CONFIG.weddingDate.year}년 ${CONFIG.weddingDate.month}월 ${CONFIG.weddingDate.day}일 ${CONFIG.weddingDate.timeText}`;
+    document.getElementById("honjuVenueText").textContent = CONFIG.venue.name;
+    document.getElementById("honjuNamesText").innerHTML = `
+      <div><strong>${CONFIG.honju.groomFather} · ${CONFIG.honju.groomMother}</strong><span class="relation">${CONFIG.honju.groomRelation}</span><strong>${CONFIG.groom.korName}</strong></div>
+      <div><strong>${CONFIG.honju.brideFather} · ${CONFIG.honju.brideMother}</strong><span class="relation">${CONFIG.honju.brideRelation}</span><strong>${CONFIG.bride.korName}</strong></div>
+    `;
+
+    document.getElementById("letterPhoto1").src = resolveDriveUrl(CONFIG.photos.letter1);
+    document.getElementById("letterPhoto2").src = resolveDriveUrl(CONFIG.photos.letter2);
+    
+    // 갤러리
+    const INITIAL_GALLERY_COUNT = 9;
+    const galleryGrid = document.getElementById("galleryGrid");
+    CONFIG.photos.gallery.forEach((item, index) => {
+      const rawUrl = typeof item === "string" ? item : item.url;
+      const customPos = typeof item === "object" && item.pos ? item.pos : null;
+      const url = resolveDriveUrl(rawUrl);
+      const div = document.createElement("div");
+      div.className = "gallery-item" + (index >= INITIAL_GALLERY_COUNT ? " extra-photo" : "");
+      const posStyle = customPos ? ` style="object-position: ${customPos};"` :"";
+      div.innerHTML = `<img src="${url}" loading="lazy" alt="웨딩 갤러리 ${index+1}"${posStyle} />`;
+      div.onclick = () => openLightbox(index);
+      galleryGrid.appendChild(div);
+    });
+
+    if (CONFIG.photos.gallery.length > INITIAL_GALLERY_COUNT) {
+      document.getElementById("galleryToggleBtn").style.display = "inline-block";
+    }
+
+    // 달력 생성
+    renderCalendar();
+
+    // 오시는 길
+    initNaverMap();
+    document.getElementById("venueName").textContent = CONFIG.venue.name;
+    document.getElementById("venueAddress").textContent = CONFIG.venue.address;
+    const q = encodeURIComponent(CONFIG.venue.mapSearchQuery);
+    document.getElementById("naverMapLink").href = `https://map.naver.com/v5/search/${q}`;
+    document.getElementById("kakaoMapLink").href = `https://map.kakao.com/link/search/${q}`;
+    document.getElementById("tmapLink").href = `tmap://search?name=${q}`;
+
+    const transportList = document.getElementById("transportList");
+    CONFIG.transport.forEach(t => {
+      const div = document.createElement("div");
+      div.className = "transport-item";
+      div.innerHTML = `
+        <div class="transport-title">${t.icon} ${t.title}</div>
+        <div>${t.desc.replace(/\n/g, "<br>")}</div>
+      `;
+      transportList.appendChild(div);
+    });
+
+    // 계좌번호
+    renderAccounts("groomAccounts", CONFIG.accounts.groom);
+    renderAccounts("brideAccounts", CONFIG.accounts.bride);
+
+    // BGM 설정
+    setupBgm();
+
+    // 지도 설정
+    function initNaverMap() {
+      if (typeof naver === "undefined" || !naver.maps) {
+      document.getElementById("naverMap").innerHTML =
+        `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:13px;color:#666;text-align:center;padding:16px;">
+          네이버 지도 API 키 또는 등록된 도메인을 확인해 주세요.
+        </div>`;
+      return;
+    }
+
+    const location = new naver.maps.LatLng(CONFIG.venue.lat, CONFIG.venue.lng);
+    const map = new naver.maps.Map("naverMap", {
+      center: location,
+      zoom: 16,
+      scrollWheel: false
+    });
+
+    new naver.maps.Marker({
+      position: location,
+      map: map
+    });
+  }
+
+  }
+
+  function renderCalendar() {
+    const { year, month, day, engDateLine } = CONFIG.weddingDate;
+    const parts = engDateLine.split(" ");
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    document.getElementById("calMonthTitle").textContent = monthNames[month - 1] || "";
+    
+    const grid = document.getElementById("calendarGrid");
+    const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    days.forEach(d => {
+      const el = document.createElement("div");
+      el.className = "cal-day-name";
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const firstDay = new Date(year, month - 1, 1).getDay();
+    const lastDate = new Date(year, month, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      grid.appendChild(document.createElement("div"));
+    }
+    for (let d = 1; d <= lastDate; d++) {
+      const cell = document.createElement("div");
+      cell.className = "cal-cell" + (d === day ? " active" : "");
+      cell.innerHTML = `<span>${d}</span>`;
+      grid.appendChild(cell);
+    }
+  }
+
+  function renderParents(elementId, data) {
+    const container = document.getElementById(elementId);
+    const linesHtml = data.letterLines.map(line => `<div><span class="line">${line}</span></div>`).join("");
+    container.innerHTML = `
+      <div class="parents-title">${data.title}</div>
+      <div class="parents-card">
+        <div class="parents-photo-wrap">
+          <img src="${resolveDriveUrl(data.couplePhoto)}" alt="${data.title}" />
+          <div class="parents-photo-overlay">
+            <strong>${data.father} & ${data.mother}</strong>의<br>${data.relation}
+          </div>
+        </div>
+        <img class="child-sticker" src="${resolveDriveUrl(data.childStickerPhoto)}" alt="어린 시절" />
+      </div>
+      <div class="parents-letter">${linesHtml}</div>
+    `;
+  }
+
+  function renderAccounts(elementId, list) {
+    const container = document.getElementById(elementId);
+    list.forEach(acc => {
+      const row = document.createElement("div");
+      row.className = "account-row";
+      row.innerHTML = `
+        <div class="account-info">
+          <div>${acc.bank} <span class="account-num">${acc.number}</span></div>
+          <div>${acc.role} (${acc.holder})</div>
+        </div>
+        <button class="btn-black-copy" onclick="copyText('${acc.bank} ${acc.number}', '계좌번호가 복사되었습니다.')">복사하기</button>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function setupBgm() {
+    const audio = document.getElementById("bgmAudio");
+    const btn = document.getElementById("bgmBtn");
+    if (!CONFIG.bgmUrl) {
+      btn.style.display = "none";
+      return;
+    }
+    const match = CONFIG.bgmUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    audio.src = match ? `https://docs.google.com/uc?export=download&id=${match[1]}` : CONFIG.bgmUrl;
+
+    btn.onclick = () => {
+      if (audio.paused) {
+        audio.play();
+        btn.classList.add("playing");
+      } else {
+        audio.pause();
+        btn.classList.remove("playing");
+      }
+    };
+  }
+
+  let galleryUrls = [];
+  let currentLightboxIndex = 0;
+  let touchStartX = 0;
+
+  function openLightbox(index) {
+    if (galleryUrls.length === 0) {
+      galleryUrls = CONFIG.photos.gallery.map(item =>
+        resolveDriveUrl(typeof item === "string" ? item : item.url)
+      );
+    }
+    currentLightboxIndex = index;
+    updateLightboxView();
+    document.getElementById("lightbox").classList.add("active");
+  }
+
+  function updateLightboxView() {
+    const img = document.getElementById("lightboxImg");
+    const counter = document.getElementById("lightboxCounter");
+    img.src = galleryUrls[currentLightboxIndex];
+    counter.textContent = `${currentLightboxIndex + 1} / ${galleryUrls.length}`;
+  }
+
+  function changeLightboxPhoto(step) {
+    if (galleryUrls.length === 0) return;
+    currentLightboxIndex = (currentLightboxIndex + step + galleryUrls.length) % galleryUrls.length;
+    updateLightboxView();
+  }
+
+  function closeLightbox() {
+    document.getElementById("lightbox").classList.remove("active");
+  }
+
+  // 모바일 손가락 좌우 슬라이드(스와이프) 지원
+  const lightboxEl = document.getElementById("lightbox");
+  lightboxEl.addEventListener("touchstart", (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  lightboxEl.addEventListener("touchend", (e) => {
+    const touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 40) {
+      e.stopPropagation();
+      changeLightboxPhoto(diff > 0 ? 1 : -1); // 왼쪽으로 밀면 다음 사진, 오른쪽으로 밀면 이전 사진
+    }
+  }, { passive: true });
+
+  // PC 키보드 방향키 & ESC 닫기 지원
+  document.addEventListener("keydown", (e) => {
+    if (!lightboxEl.classList.contains("active")) return;
+    if (e.key === "ArrowRight") changeLightboxPhoto(1);
+    if (e.key === "ArrowLeft") changeLightboxPhoto(-1);
+    if (e.key === "Escape") closeLightbox();
+  });
+  
+  function copyText(text, message) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(message);
+    });
+  }
+
+  function shareKakao() {
+    if (navigator.share) {
+      navigator.share({
+        title: `${CONFIG.groom.korName} ♥ ${CONFIG.bride.korName} 결혼합니다`,
+        text: `${CONFIG.weddingDate.korDateFull} | ${CONFIG.venue.name}`,
+        url: window.location.href
+      });
+    } else {
+      copyText(window.location.href, "청첩장 주소가 복사되었습니다. 카카오톡에 붙여넣기 해주세요!");
+    }
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2400);
+  }
+
+  function toggleAccount(btn) {
+    const accordion = btn.closest(".account-accordion");
+  accordion.classList.toggle("open");
+}
+  function toggleGallery() {
+    const grid = document.getElementById("galleryGrid");
+    const btn = document.getElementById("galleryToggleBtn");
+    const isExpanded = grid.classList.toggle("expanded");
+
+    if (isExpanded) {
+      btn.textContent = "사진 접기";
+    } else {
+      btn.textContent = "사진 더보기";
+      grid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+    
+
+  init();
+</script>
+</body>
+</html>
